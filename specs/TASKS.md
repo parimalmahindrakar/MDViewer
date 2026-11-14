@@ -5,7 +5,7 @@ No tests (user decision). Done = `claude plugin validate .` passes, type-check c
 - [x] T1–T8 — v1 pane groundwork (superseded by the v2.0 pivot; code removed)
 - [x] **T9 — Server** (FR-6…10, NFR-1, 2): `server/server.mjs`; verified with curl (files, file, traversal 404, bad Host 403, POST 405).
 - [x] **T10 — Browser UI** (FR-11…18): `web/*`, vendored marked + DOMPurify.
-- [x] **T11 — Plugin integration** (FR-1…5): `/md` starts the server, opens the browser, status pane; contract `md-viewer.server`.
+- [x] **T11 — Plugin integration** (FR-1…5): `/md` starts the server and replies with the URL (pane, browser auto-open and state removed on user request).
 - [ ] **T12 — Live check** (all): run `claude --plugin-dir .`, `/md`, confirm the browser opens and files render. Needs the user's session.
 - [ ] **T13 — Release** (Phase 5): README, LICENSE, marketplace.json, final validate, git commands for the user.
 

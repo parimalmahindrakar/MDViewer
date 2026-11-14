@@ -1,9 +1,9 @@
 # md-viewer — Specification v2.0
 
-**v2.0 pivot (user decision):** the viewer is a **local web server shown in the browser**, not a pane. Supersedes v1.x (pane list/viewer, FR-1…33). The pane is now only a status/link panel.
+**v2.0 pivot (user decision):** the viewer is a **local web server shown in the browser**, not a pane. Supersedes v1.x (pane list/viewer, FR-1…33). There is no pane.
 
 ## Goals / non-goals
-- G1. `/md` starts a local web server for the current project and opens the browser.
+- G1. `/md` starts a local web server for the current project and prints its address.
 - G2. Browser shows the project's `.md` files rendered nicely: folder groups, newest first, filter, table of contents, relative links and images, live refresh.
 - G3. Safe by default: read-only, localhost only, project folder only.
 - Non-goals: editing; non-Markdown files; remote access; Mermaid/math; full-text search; `npx markserv` (replaced by a bundled server, no downloads).
@@ -11,10 +11,10 @@
 ## Requirements
 Plugin
 - FR-1. `/md` is registered at `session.start`.
-- FR-2. `/md` starts `node server/server.mjs <session root>` once per session; a later `/md` reuses the running server and only reopens the browser.
-- FR-3. After READY, `/md` opens the URL in the system browser (WSL: Windows browser) and returns the URL as text; if opening fails, the text says to open the URL manually.
+- FR-2. `/md` starts `node server/server.mjs <session root>` once per session; a later `/md` reuses the running server.
+- FR-3. `/md` replies in the chat with "Please see your md files at <url>". No browser is opened automatically and there is no pane (user decision: the pane was removed).
 - FR-4. The child process ends with the session, or within ~5 s if Claude Code exits.
-- FR-5. A start failure (no Node, port error, crash) is shown as a message, never a crash; the pane shows status: starting / running + link + "Open in browser" / error / stopped.
+- FR-5. A start failure (no Node, port error, crash, 10 s timeout) is reported as a chat message, never a crash.
 
 Server
 - FR-6. Binds `127.0.0.1` only; prefers port 4747, falls back to a free port.

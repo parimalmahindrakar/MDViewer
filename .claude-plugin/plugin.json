@@ -1,6 +1,5 @@
 {
   "name": "md-viewer",
   "version": "0.1.0",
-  "description": "Pane that lists the project's .md files and renders them nicely",
-  "types": "./types/index.d.ts"
+  "description": "Start a local server and read the project's .md files rendered in your browser"
 }
