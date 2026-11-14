@@ -16,7 +16,7 @@ Implements `SPEC.md` v1.1 and `DESIGN.md` v1.0. Do in order. Tick `[x]` when don
   - Accept: mtime desc then name asc; group order by newest file; empty filter returns all; `limitRows` reports hidden count; collapsed groups contribute no rows.
   - Test: `format.test.ts` — ordering ties, grouping, filter case, age buckets (`now`, `2m`, `3h`, `4d`), sanitize, row cap.
 
-- [ ] **T3 — Discovery** (FR-4, 5, 6, 7, 8, NFR-1, NFR-3)
+- [x] **T3 — Discovery** (FR-4, 5, 6, 7, 8, NFR-1, NFR-3)
   - `discover.ts`: `scan(fs, root, opts)` per DESIGN §4 against an injected fs.
   - Accept: finds `.md`/`.markdown` any case; depth 6 respected; ignore list, dot-dirs (except `.claude`) and `.claude/worktrees` skipped; links not followed; list errors skipped; stops at 2,000 files / 5,000 dirs with `capped:true`; never calls `read`/`stat`.
   - Test: `discover.test.ts` with a fake tree — each rule above; an erroring dir; 10,000-file fake tree completes in < 2 s and returns capped.
