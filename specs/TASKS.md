@@ -36,7 +36,7 @@ Implements `SPEC.md` v1.1 and `DESIGN.md` v1.0. Do in order. Tick `[x]` when don
   - Accept: ok / empty / toolarge (> 4 MiB, no read call) / error (read rejects, NUL byte) / missing (stat ENOENT) statuses with messages naming the file.
   - Test: `loadDoc.test.ts` — one case per status; verifies `read` not called for toolarge.
 
-- [ ] **T7 — `/md` command and pane lifecycle** (FR-1, 2, 3, 28, 31, R10)
+- [x] **T7 — `/md` command and pane lifecycle** (FR-1, 2, 3, 28, 31, R10)
   - `register.tsx`: register `/md` on `session.start`; `command.run` sets `opened`, sets `scan='scanning'`, opens pane (`id md-viewer`), returns text (says so if `isPlaced` is false); second run reuses the pane. Render draws "Scanning…" or the empty state (FR-28) with a Refresh button.
   - Accept: one pane id; no second pane; empty folder shows "No Markdown files found in <cwd>." on terminal, desktop, vscode, mobile.
   - Test: `register.test.tsx` — command run twice, `$.ui.panes()` length 1; empty state per surface; `isPlaced:false` text.

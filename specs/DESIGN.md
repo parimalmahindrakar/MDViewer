@@ -16,7 +16,7 @@ types/index.d.ts        PluginState contract + shared types
 hooks/*.test.ts(x)      tests (claude plugin test .)
 ```
 
-Pure modules take a `fs` interface (`list`, `stat`, `read`) so tests use a fake. Only `register.tsx` touches `$`.
+Atoms and the `$.state`/`$.store` calls must stay in `register.tsx`: the engine's state scan reads atoms only from the file that uses them (found in T7; `HooksError: the state library's update takes a source the scan can read`). Pure modules take a `fs` interface (`list`, `stat`, `read`) so tests use a fake. Only `register.tsx` touches `$`.
 
 ## 2. Hooks and events
 
