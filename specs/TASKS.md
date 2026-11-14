@@ -31,7 +31,7 @@ Implements `SPEC.md` v1.1 and `DESIGN.md` v1.0. Do in order. Tick `[x]` when don
   - Accept: `./a.md`, `../b.md#x`, `sub/c.markdown` resolve; `http:`, `mailto:`, `#x`, non-md and absolute paths → undefined; any result escaping root → undefined.
   - Test: `links.test.ts` — including `../../../etc/passwd.md`, `a/../../x.md`, encoded `%2e%2e`.
 
-- [ ] **T6 — Document loader** (FR-17, 18, 19, 20, 21, 32, NFR-5)
+- [x] **T6 — Document loader** (FR-17, 18, 19, 20, 21, 32, NFR-5)
   - `loadDoc.ts`: `loadDoc(fs, path)` → `Doc` per DESIGN §6 steps 1, 2, 5 (stat → size check → read → binary check → buildDoc). Never throws.
   - Accept: ok / empty / toolarge (> 4 MiB, no read call) / error (read rejects, NUL byte) / missing (stat ENOENT) statuses with messages naming the file.
   - Test: `loadDoc.test.ts` — one case per status; verifies `read` not called for toolarge.
