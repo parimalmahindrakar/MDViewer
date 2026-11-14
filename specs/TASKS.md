@@ -26,7 +26,7 @@ Implements `SPEC.md` v1.1 and `DESIGN.md` v1.0. Do in order. Tick `[x]` when don
   - Accept: `sections.map(s=>s.text).join('')` equals the (truncated) input; `#` inside a fence is not a heading; 100,001-char input → truncated at a line boundary, `totalChars` = original; `####` is not split.
   - Test: `markdown.test.ts` — fenced `#`, tilde fences, no headings, only headings, CRLF, long text, 2 vs 3 headings.
 
-- [ ] **T5 — Link resolution** (FR-24, NFR-6)
+- [x] **T5 — Link resolution** (FR-24, NFR-6)
   - `links.ts`: `resolveLink(fromPath, href)` → root-relative path or `undefined`; `relativeMdLinks(text)` → hrefs for `pressableLinks` (≤ 256).
   - Accept: `./a.md`, `../b.md#x`, `sub/c.markdown` resolve; `http:`, `mailto:`, `#x`, non-md and absolute paths → undefined; any result escaping root → undefined.
   - Test: `links.test.ts` — including `../../../etc/passwd.md`, `a/../../x.md`, encoded `%2e%2e`.
