@@ -1,36 +1,88 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
 <title>md-viewer</title>
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" id="hljs-css" href="/vendor/hljs-dark.css">
 </head>
 <body>
+<div id="progress"></div>
 <div id="app">
-  <aside id="sidebar">
-    <div class="side-head">
-      <input id="filter" type="search" placeholder="Filter files…" autocomplete="off" spellcheck="false">
-      <button id="refresh" title="Rescan files">⟳</button>
+  <aside id="sidebar" aria-label="Files">
+    <div class="side-top">
+      <div class="brand"><span class="logo" id="logo"></span><span class="brand-text"><b>md-viewer</b><small id="root-name"></small></span></div>
+      <button class="icon-btn" id="btn-collapse" title="Hide sidebar (Ctrl+B)"></button>
     </div>
-    <div id="count" class="muted"></div>
-    <nav id="list"></nav>
+    <div class="searchbox">
+      <span class="search-ico" id="search-ico"></span>
+      <input id="search" type="text" placeholder="Search files and text…" autocomplete="off" spellcheck="false">
+      <kbd id="search-kbd">/</kbd>
+      <button class="icon-btn small" id="search-clear" hidden title="Clear (Esc)"></button>
+    </div>
+    <div class="side-actions">
+      <span id="count" class="muted"></span>
+      <button class="icon-btn small" id="btn-expand" title="Expand all folders"></button>
+      <button class="icon-btn small" id="btn-fold" title="Collapse all folders"></button>
+      <button class="icon-btn small" id="btn-refresh" title="Rescan files"></button>
+    </div>
+    <div id="side-scroll">
+      <div id="results" hidden></div>
+      <div id="tree-area">
+        <section id="sec-pinned" hidden><h4>Pinned</h4><div id="pinned"></div></section>
+        <section id="sec-recent" hidden><h4>Recent</h4><div id="recent"></div></section>
+        <section><h4>All files</h4><div id="tree"></div></section>
+      </div>
+    </div>
   </aside>
-  <main id="main">
-    <header id="doc-head" hidden>
-      <div id="doc-path"></div>
-      <div id="doc-meta" class="muted"></div>
+  <div id="resizer" title="Drag to resize"></div>
+
+  <div id="center">
+    <header id="topbar">
+      <button class="icon-btn" id="btn-show" title="Show sidebar (Ctrl+B)" hidden></button>
+      <button class="icon-btn" id="btn-back" title="Back (Alt+←)"></button>
+      <button class="icon-btn" id="btn-fwd" title="Forward (Alt+→)"></button>
+      <nav id="crumbs"></nav>
+      <span class="spacer"></span>
+      <button class="icon-btn" id="btn-pin" title="Pin file (P)"></button>
+      <button class="icon-btn" id="btn-copy" title="Copy path (C)"></button>
+      <button class="icon-btn" id="btn-source" title="Toggle source view (R)"></button>
+      <button class="icon-btn" id="btn-outline" title="Toggle outline (O)"></button>
+      <button class="icon-btn" id="btn-aa" title="Reading settings"></button>
+      <button class="icon-btn" id="btn-theme" title="Toggle theme (T)"></button>
+      <button class="icon-btn" id="btn-help" title="Keyboard shortcuts (?)"></button>
     </header>
-    <div id="message" class="muted">Loading…</div>
-    <article id="doc" class="markdown-body"></article>
-  </main>
-  <aside id="toc-wrap" hidden>
-    <div class="toc-title">On this page</div>
+    <div id="tabs" role="tablist"></div>
+    <div id="scroller">
+      <div id="page">
+        <div id="message"></div>
+        <div id="doc-head" hidden>
+          <h1 id="doc-title"></h1>
+          <div id="doc-meta"></div>
+        </div>
+        <article id="doc" class="prose"></article>
+        <pre id="source" hidden></pre>
+        <section id="backlinks" hidden></section>
+      </div>
+    </div>
+    <button id="to-top" class="fab" title="Back to top" hidden></button>
+  </div>
+
+  <aside id="outline" aria-label="Outline">
+    <div class="outline-title">On this page</div>
     <nav id="toc"></nav>
   </aside>
 </div>
+
+<div id="popover" hidden></div>
+<div id="overlay" hidden></div>
+<div id="toasts" aria-live="polite"></div>
+
 <script src="/vendor/marked.umd.js"></script>
 <script src="/vendor/purify.min.js"></script>
+<script src="/vendor/highlight.min.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

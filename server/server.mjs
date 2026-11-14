@@ -70,6 +70,119 @@ async function scan() {
   return { root, files: out, capped }
 }
 
+
+// ---- content cache, search and backlinks ---------------------------------
+const MAX_INDEX_BYTES = 1024 * 1024        // files above this are not searched
+const MAX_CACHE_BYTES = 64 * 1024 * 1024
+const cache = new Map()                    // path -> { mtimeMs, text, lower }
+let cacheBytes = 0
+let scanCache = { at: 0, value: null }
+
+async function cachedScan() {
+  if (scanCache.value && Date.now() - scanCache.at < 2000) return scanCache.value
+  const value = await scan()
+  scanCache = { at: Date.now(), value }
+  return value
+}
+
+async function contentOf(file) {
+  if (file.size > MAX_INDEX_BYTES) return undefined
+  const hit = cache.get(file.path)
+  if (hit && hit.mtimeMs === file.mtimeMs) return hit
+  let buf
+  try { buf = await fs.readFile(path.join(root, file.path)) } catch { return undefined }
+  if (buf.subarray(0, 8192).includes(0)) return undefined
+  const text = buf.toString('utf8')
+  if (hit) cacheBytes -= hit.text.length * 2
+  const entry = { mtimeMs: file.mtimeMs, text, lower: text.toLowerCase() }
+  cache.set(file.path, entry)
+  cacheBytes += text.length * 2
+  for (const k of cache.keys()) {            // evict oldest first
+    if (cacheBytes <= MAX_CACHE_BYTES) break
+    const old = cache.get(k); cache.delete(k); cacheBytes -= old.text.length * 2
+  }
+  return entry
+}
+
+function snippetAt(text, index, len) {
+  const lineStart = text.lastIndexOf('\n', index - 1) + 1
+  let lineEnd = text.indexOf('\n', index); if (lineEnd < 0) lineEnd = text.length
+  const line = text.slice(lineStart, lineEnd)
+  const col = index - lineStart
+  const from = Math.max(0, col - 60)
+  const to = Math.min(line.length, col + len + 100)
+  return {
+    line: text.slice(0, lineStart).split('\n').length,
+    text: (from > 0 ? '…' : '') + line.slice(from, to) + (to < line.length ? '…' : ''),
+    start: col - from + (from > 0 ? 1 : 0),
+    length: len,
+  }
+}
+
+async function search(q) {
+  const needle = q.toLowerCase()
+  const { files } = await cachedScan()
+  const results = []
+  for (const f of files) {
+    const c = await contentOf(f)
+    if (!c) continue
+    let i = c.lower.indexOf(needle)
+    if (i < 0) continue
+    const snippets = []
+    let count = 0
+    while (i >= 0) {
+      count++
+      if (snippets.length < 3) snippets.push(snippetAt(c.text, i, needle.length))
+      i = c.lower.indexOf(needle, i + needle.length)
+      if (count >= 500) break
+    }
+    results.push({ path: f.path, count, snippets, mtimeMs: f.mtimeMs })
+    if (results.length >= 60) break
+  }
+  results.sort((a, b) => b.count - a.count || b.mtimeMs - a.mtimeMs)
+  return results
+}
+
+function resolveRel(from, href) {
+  const stack = from.split('/').slice(0, -1)
+  let decoded
+  try { decoded = decodeURIComponent(href) } catch { return undefined }
+  for (const part of decoded.split('/')) {
+    if (part === '' || part === '.') continue
+    if (part === '..') { if (!stack.length) return undefined; stack.pop() } else stack.push(part)
+  }
+  return stack.join('/')
+}
+
+async function backlinks(target) {
+  const base = path.posix.basename(target).replace(MD, '').toLowerCase()
+  const noExt = target.replace(MD, '').toLowerCase()
+  const wiki = /\[\[\s*([^\]|#]+?)\s*(?:[#|][^\]]*)?\]\]/g
+  const rel = /\]\(([^)\s<>]+\.(?:md|markdown))(?:#[^)\s]*)?(?:\s+"[^"]*")?\)/gi
+  const out = []
+  const { files } = await cachedScan()
+  for (const f of files) {
+    if (f.path === target) continue
+    const c = await contentOf(f)
+    if (!c) continue
+    const hits = []
+    let m
+    wiki.lastIndex = 0
+    while ((m = wiki.exec(c.text)) && hits.length < 3) {
+      const name = m[1].toLowerCase().replace(MD, '')
+      if (name === base || name === noExt) hits.push(snippetAt(c.text, m.index, m[0].length))
+    }
+    rel.lastIndex = 0
+    while ((m = rel.exec(c.text)) && hits.length < 3) {
+      if (/^[a-z][a-z0-9+.-]*:/i.test(m[1])) continue
+      if (resolveRel(f.path, m[1]) === target) hits.push(snippetAt(c.text, m.index, m[0].length))
+    }
+    if (hits.length) out.push({ path: f.path, snippets: hits, mtimeMs: f.mtimeMs })
+    if (out.length >= 50) break
+  }
+  return out
+}
+
 // Resolve a request path inside the root; undefined if it escapes or is a link out.
 async function safe(rel) {
   if (typeof rel !== 'string' || rel === '' || rel.includes('\0') || rel.includes('\\')) return undefined
@@ -108,6 +221,17 @@ const server = http.createServer(async (req, res) => {
 
     if (url.pathname === '/api/files') {
       return send(res, 200, JSON.stringify(await scan()), 'application/json; charset=utf-8')
+    }
+    if (url.pathname === '/api/search') {
+      const q = (url.searchParams.get('q') || '').trim().slice(0, 200)
+      if (q.length < 2) return send(res, 200, JSON.stringify({ q, results: [] }), 'application/json; charset=utf-8')
+      return send(res, 200, JSON.stringify({ q, results: await search(q) }), 'application/json; charset=utf-8')
+    }
+    if (url.pathname === '/api/backlinks') {
+      const real = await safe(url.searchParams.get('path'))
+      const target = url.searchParams.get('path')
+      if (!real || !MD.test(real) || !target) return send(res, 404, 'Not found')
+      return send(res, 200, JSON.stringify({ path: target, results: await backlinks(target) }), 'application/json; charset=utf-8')
     }
     if (url.pathname === '/api/file') {
       const real = await safe(url.searchParams.get('path'))
