@@ -11,7 +11,7 @@ Implements `SPEC.md` v1.1 and `DESIGN.md` v1.0. Do in order. Tick `[x]` when don
   - Accept: validate passes; `tsc -p .` clean; `.gitignore` covers generated files; first commit made.
   - Test: `register.test.tsx` — pane draws "Markdown" text on all four surfaces.
 
-- [ ] **T2 — Format helpers** (FR-9, 10, 11, 13, 16, NFR-9)
+- [x] **T2 — Format helpers** (FR-9, 10, 11, 13, 16, NFR-9)
   - `format.ts`: `sortFiles`, `groupFiles` (root shown `./`; groups by newest mtime), `filterFiles` (case-insensitive path substring), `age(now, mtime)`, `size(bytes)`, `sanitize(text)` (strips control chars except tab/newline), `limitRows(groups, collapsed, 300)`.
   - Accept: mtime desc then name asc; group order by newest file; empty filter returns all; `limitRows` reports hidden count; collapsed groups contribute no rows.
   - Test: `format.test.ts` — ordering ties, grouping, filter case, age buckets (`now`, `2m`, `3h`, `4d`), sanitize, row cap.
