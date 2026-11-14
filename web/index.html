@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>md-viewer</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="side-head">
+      <input id="filter" type="search" placeholder="Filter files…" autocomplete="off" spellcheck="false">
+      <button id="refresh" title="Rescan files">⟳</button>
+    </div>
+    <div id="count" class="muted"></div>
+    <nav id="list"></nav>
+  </aside>
+  <main id="main">
+    <header id="doc-head" hidden>
+      <div id="doc-path"></div>
+      <div id="doc-meta" class="muted"></div>
+    </header>
+    <div id="message" class="muted">Loading…</div>
+    <article id="doc" class="markdown-body"></article>
+  </main>
+  <aside id="toc-wrap" hidden>
+    <div class="toc-title">On this page</div>
+    <nav id="toc"></nav>
+  </aside>
+</div>
+<script src="/vendor/marked.umd.js"></script>
+<script src="/vendor/purify.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
