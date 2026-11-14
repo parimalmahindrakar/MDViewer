@@ -21,8 +21,8 @@ Implements `SPEC.md` v1.1 and `DESIGN.md` v1.0. Do in order. Tick `[x]` when don
   - Accept: finds `.md`/`.markdown` any case; depth 6 respected; ignore list, dot-dirs (except `.claude`) and `.claude/worktrees` skipped; links not followed; list errors skipped; stops at 2,000 files / 5,000 dirs with `capped:true`; never calls `read`/`stat`.
   - Test: `discover.test.ts` with a fake tree — each rule above; an erroring dir; 10,000-file fake tree completes in < 2 s and returns capped.
 
-- [ ] **T4 — Markdown sectioning, TOC, truncation** (FR-18, 22, 23, NFR-4)
-  - `markdown.ts`: `buildDoc(text)` → `{ sections, toc, totalChars, truncated }`. Split at `#`–`###` outside fences (` ``` ` and `~~~`); text before first heading is section 0; cut at last `\n` ≤ 90,000 chars; TOC ≤ 50 entries; TOC only when ≥ 3 headings (exposed as `toc.length>=3` flag `showToc`).
+- [x] **T4 — Markdown sectioning, TOC, truncation** (FR-18, 22, 23, NFR-4)
+  - `markdown.ts`: `buildDoc(text)` → `{ sections, toc, totalChars, truncated }`. Split at `#`–`###` outside fences (` ``` ` and `~~~`); text before first heading is section 0; cut at last `\n` ≤ 90,000 chars; TOC ≤ 50 entries; `toc` is empty unless the file has ≥ 3 headings (so the pane just draws `doc.toc` when non-empty).
   - Accept: `sections.map(s=>s.text).join('')` equals the (truncated) input; `#` inside a fence is not a heading; 100,001-char input → truncated at a line boundary, `totalChars` = original; `####` is not split.
   - Test: `markdown.test.ts` — fenced `#`, tilde fences, no headings, only headings, CRLF, long text, 2 vs 3 headings.
 
