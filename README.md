@@ -1,16 +1,19 @@
 # md-viewer
 
-A Claude Code plugin that adds a `/md` command. It opens a pane beside the chat that lists the `.md` files in your project and renders the one you pick as formatted markdown (tables, code blocks, links), instead of raw text.
+A Claude Code plugin that adds a `/md` command. It starts a small local web server for your project and shows the project's `.md` files, rendered as formatted markdown (tables, code blocks, diagrams, links), in your browser instead of as raw text.
 
 ## Install
 
 ```
-/plugin install md-viewer --marketplace <your-github-user>/md-viewer
+/plugin marketplace add parimalmahindrakar/md-viewer
+/plugin install md-viewer@md-viewer
 ```
+
+Requires Node 18 or newer on your PATH.
 
 ## Use
 
-Run `/md` in a session that is in your project folder, then click a file in the list.
+Run `/md` in a session that is in your project folder. Claude replies with a local address (`http://127.0.0.1:4747` or a free port). Open it in your browser and pick a file. The viewer is read-only and only serves files inside the project folder.
 
 ## Develop
 
@@ -26,7 +29,7 @@ Validate it:
 claude plugin validate .
 ```
 
-The UI lives in `hooks/register.tsx`, in the `ui.render` hook.
+The `/md` command is registered in `hooks/register.tsx`. The server is `server/server.mjs` and the browser UI is in `web/`.
 
 ## License
 

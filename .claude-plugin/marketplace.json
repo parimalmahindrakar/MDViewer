@@ -5,7 +5,7 @@
     {
       "name": "md-viewer",
       "source": "./",
-      "description": "Pane that lists the project's .md files and renders them nicely"
+      "description": "Start a local server and read the project's .md files rendered in your browser"
     }
   ]
 }
